@@ -88,6 +88,7 @@ type Options struct {
 	ArgocdChartURL             string `mapstructure:"argocd-chart-url"`
 	ArgocdChartRepoUsername    string `mapstructure:"argocd-chart-repo-username"`
 	ArgocdChartRepoPassword    string `mapstructure:"argocd-chart-repo-password"`
+	ArgocdValues               string `mapstructure:"argocd-values"`
 	RedirectTargetRevisions    string `mapstructure:"redirect-target-revisions"`
 	LogFormat                  string `mapstructure:"log-format"`
 	Title                      string `mapstructure:"title"`
@@ -253,6 +254,7 @@ func Parse() *Options {
 	rootCmd.Flags().String("argocd-chart-url", DefaultArgocdChartURL, "Argo CD Helm Chart URL")
 	rootCmd.Flags().String("argocd-chart-repo-username", DefaultArgocdChartRepoUsername, "Argo CD Helm Repo User Name")
 	rootCmd.Flags().String("argocd-chart-repo-password", DefaultArgocdChartRepoPassword, "Argo CD Helm Repo Password")
+	rootCmd.Flags().String("argocd-values", "", "Path to Argo CD Helm values file")
 	// Git related
 	rootCmd.Flags().StringP("base-branch", "b", DefaultBaseBranch, "Base branch name")
 	rootCmd.Flags().StringP("target-branch", "t", "", "Target branch name (required)")
@@ -490,6 +492,9 @@ func (o *Options) LogOptions() {
 	}
 	if o.ArgocdChartRepoPassword != DefaultArgocdChartRepoPassword {
 		log.Info().Msgf("✨ - argocd-chart-repo-password: *********")
+	}
+	if o.ArgocdValues != "" {
+		log.Info().Msgf("✨ - argocd-values: %s", o.ArgocdValues)
 	}
 	if o.Title != DefaultTitle {
 		log.Info().Msgf("✨ - title: %s", o.Title)

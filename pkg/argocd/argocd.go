@@ -39,9 +39,10 @@ type ArgoCDInstallation struct {
 	ChartURL   string
 	ChartRepoUsername string
 	ChartRepoPassword string
+	ValuesFile string
 }
 
-func New(client *utils.K8sClient, namespace string, version string, repoName string, repoURL string, repoUsername string, repoPassword string) *ArgoCDInstallation {
+func New(client *utils.K8sClient, namespace string, version string, repoName string, repoURL string, repoUsername string, repoPassword string, valuesFile string) *ArgoCDInstallation {
 	return &ArgoCDInstallation{
 		K8sClient:  client,
 		Namespace:  namespace,
@@ -51,6 +52,7 @@ func New(client *utils.K8sClient, namespace string, version string, repoName str
 		ChartURL:   repoURL,
 		ChartRepoUsername: repoUsername,
 		ChartRepoPassword: repoPassword,
+		ValuesFile: valuesFile,
 	}
 }
 
@@ -256,6 +258,7 @@ func (a *ArgoCDInstallation) installWithHelm() error {
 }
 
 func (a *ArgoCDInstallation) findValuesFiles() ([]string, error) {
+	var valuesFiles []string
 
 	log.Debug().Msgf("📂 Files in folder '%s':", a.ConfigPath)
 
@@ -279,12 +282,21 @@ func (a *ArgoCDInstallation) findValuesFiles() ([]string, error) {
 		}
 	}
 
-	valuesFiles := []string{}
 	if foundValues {
 		valuesFiles = append(valuesFiles, filepath.Join(a.ConfigPath, "values.yaml"))
 	}
 	if foundValuesOverride {
 		valuesFiles = append(valuesFiles, filepath.Join(a.ConfigPath, "values-override.yaml"))
+	}
+
+	// Check for a user-provided values file last to give it the highest precedence
+	if a.ValuesFile != "" {
+		if _, err := os.Stat(a.ValuesFile); err == nil {
+			log.Debug().Msgf("📄 Found user-provided values file: %s", a.ValuesFile)
+			valuesFiles = append(valuesFiles, a.ValuesFile)
+		} else {
+			return nil, fmt.Errorf("user-provided values file not found: %s", a.ValuesFile)
+		}
 	}
 
 	return valuesFiles, nil

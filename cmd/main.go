@@ -192,6 +192,7 @@ func run(opts *Options) error {
 		opts.ArgocdChartURL,
 		opts.ArgocdChartRepoUsername,
 		opts.ArgocdChartRepoPassword,
+		opts.ArgocdValues,
 	)
 
 	var argocdInstallationDuration time.Duration
